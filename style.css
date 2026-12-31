@@ -199,3 +199,5 @@ form .btn{flex:none}
 
 /* page not found: the footer's squares spell 404 */
 .lost{margin-top:20px;min-height:calc(100svh - 92px);display:flex;flex-direction:column}.lost .in{width:100%;margin:0 auto}.lost [data-brk]{height:min(37vh,440px);flex:none}.lost .see2{padding-bottom:22px}.lost .big{padding-top:14px}.lost .end{margin-top:auto}@media(max-width:809.98px){.lost [data-brk]{height:52vw}}
+
+.mb a{color:inherit;display:inline-block;padding:14px 6px;margin:-14px -6px;text-decoration:underline;text-underline-offset:3px}.mb a:hover{color:var(--ink)}
