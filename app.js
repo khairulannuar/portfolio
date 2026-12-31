@@ -127,6 +127,8 @@ addEventListener('scroll',()=>{if(seen&&el){look(document.elementFromPoint(mx,my
 R.addEventListener('pointerleave',()=>{look(null)});addEventListener('click',()=>seen&&setTimeout(()=>{const e=el;el=null;if(e&&e.isConnected){look(e);go()}}));addEventListener('pointerdown',()=>{down=1;seen&&go()});addEventListener('pointerup',()=>{down=0;seen&&go()})}
 // the checker's box on Home hands the link over inside the browser, so it never becomes part of an address
 const hc=document.querySelector('.hc form');if(hc)hc.addEventListener('submit',()=>{try{sessionStorage.kjl=hc.querySelector('input').value.trim()}catch{}});
+// the squares behind that box
+if(hc)new IntersectionObserver((e,o)=>{if(!e.at(-1).isIntersecting)return;o.disconnect();const s=document.createElement('script');s.src=DIR+'box-squares.js'+VER;document.head.append(s)},{rootMargin:'600px'}).observe(hc);
 // "Try mine" starts a check of this website at once
 document.querySelector('[data-mine]')?.addEventListener('click',()=>{try{sessionStorage.kjl='khairuljoroji.com'}catch{}});
 // the time in Kuala Lumpur, and how far that is from the visitor
