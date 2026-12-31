@@ -1,7 +1,7 @@
 // Website checker. Sends the link to Google's PageSpeed service and explains the answer in plain words.
 // The key is public on purpose: Google only accepts it from khairuljoroji.com and only for this service.
 const KEY='AIzaSyAB73-geoqJVGtJHdCqnOJWrjLXVzMNIX8';
-{const $=s=>document.querySelector(s),R=document.documentElement,main=$('main'),f=$('#cf'),u=$('#link'),err=$('#err'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,
+{const $=s=>document.querySelector(s),main=$('main'),f=$('#cf'),u=$('#link'),err=$('#err'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,
 API='https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed',LIMIT=120000;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const word=n=>n==null?'Not measured':n>=90?'Good':n>=50?'Could be better':'Needs work';
@@ -28,6 +28,7 @@ if(!g(s))return g(seo)?['Good, but it could open faster',t+'Google can read this
 if(!g(seo))return['Fast, but unclear to Google',t+'Google is missing some basic information about the page.'];
 return['Fast, but not easy for everyone',t+'Some visitors will find parts of it hard to read or use.']};
 // 3. show it
+const PIC=/^data:image\/(jpeg|png|webp);base64,/,pic=r=>{const d=r.audits?.['final-screenshot']?.details?.data;return PIC.test(d)?d:''};
 let cur,plain=true,run=0,ctl,last='';
 const fixes=()=>{$('#fixes').replaceChildren(...cur.fix.map(x=>{const li=el('li','tile'),a=el('div'),d=el('dl');a.append(el('p','ty',x.area),el('h3','h3',x.title));
 (plain?x.plain:[['For your developer',x.dev],['Google’s name for it',x.id]]).forEach(([t,v])=>{const w=el('div');w.append(el('dt','',t),el('dd','',v));d.append(w)});
@@ -36,13 +37,12 @@ document.querySelectorAll('.seg button').forEach((b,i)=>b.setAttribute('aria-pre
 const show=(r,url)=>{const c=r.categories||{},n=['performance','seo','accessibility'].map(k=>typeof c[k]?.score==='number'?Math.round(c[k].score*100):null),lcp=r.audits?.['largest-contentful-paint']?.numericValue;
 const v=verdict(n[0],failed(r.audits?.['is-crawlable']),n[1],n[2],lcp);cur={fix:choose(r),n,url};
 let shown=url;try{const q=new URL(r.finalDisplayedUrl||url);shown=q.hostname.replace(/^www\./,'')+(q.pathname==='/'?'':q.pathname)}catch{}cur.name=shown;$('#who').textContent=shown;$('#vh').textContent=v[0];$('#vs').textContent=v[1];
-n.forEach((x,i)=>{const b=$('#s'+i);b.querySelector('b').textContent=x??'–';b.querySelector('span').textContent=word(x);b.querySelector('.bl').replaceChildren(...Array.from({length:20},(_,k)=>el('i',k<Math.round((x||0)/5)?'on':'')))});
+n.forEach((x,i)=>{const b=$('#s'+i);b.querySelector('.sr').textContent=x??'–';b.querySelector('.w').textContent=word(x)});
 // Google's pictures come from its own fast connection, so they show the order and not the waiting time
-let fr=(r.audits?.['screenshot-thumbnails']?.details?.items||[]).map(i=>i.data).filter((d,i,l)=>/^data:image\/(jpeg|png|webp);base64,/.test(d)&&d!==l[i-1]);if(fr.length>6)fr=Array.from({length:6},(_,i)=>fr[Math.round(i*(fr.length-1)/5)]);
-$('.flm').hidden=fr.length<2;$('#frames').replaceChildren(...fr.map((d,i)=>{const li=el('li'),p=el('div','ph'),im=el('img');im.src=d;im.alt=`Step ${i+1} of ${fr.length} while the page loads`;p.append(im);li.append(p,el('span','',i?i===fr.length-1?'Finished':'':'First'));return li}));
+const fr=(r.audits?.['screenshot-thumbnails']?.details?.items||[]).map(i=>i.data).filter((d,i,l)=>PIC.test(d)&&d!==l[i-1]);const own=pic(r);$('.own').hidden=!own;if(own)$('#own').src=own;
 const good=cur.fix.length;$('#fh').textContent=['Nothing urgent to fix','One thing to fix first','Two things to fix first','Three things to fix first'][good];$('.seg').hidden=$('#copy').hidden=!good;$('#none').hidden=!!good;
-$('#full').href='https://pagespeed.web.dev/analysis?form_factor=mobile&url='+encodeURIComponent(url);plain=true;fixes();$('#copied').textContent='';main.className='done';scrollTo({top:0,behavior:'instant'});$('#vh').focus({preventScroll:true})};
-const home=msg=>{run++;ctl?.abort();main.className='';err.textContent=msg||'';scrollTo({top:0,behavior:'instant'});u.focus({preventScroll:true})};
+$('#full').href='https://pagespeed.web.dev/analysis?form_factor=mobile&url='+encodeURIComponent(url);plain=true;fixes();$('#copied').textContent='';main.className='done';scrollTo({top:0,behavior:'instant'});n.forEach((x,i)=>FX.score($('#s'+i),x,innerWidth>809?650+i*260:450));FX.film(fr);$('#vh').focus({preventScroll:true})};
+const home=msg=>{run++;ctl?.abort();FX.stop();main.className='';err.textContent=msg||'';scrollTo({top:0,behavior:'instant'});u.focus({preventScroll:true})};
 // 4. ask Google
 const why=(st,b)=>{const m=JSON.stringify(b?.error||b||'');if(st===429||/RESOURCE_EXHAUSTED|rateLimit|quota/i.test(m))return'Too many checks right now. Please try again later.';
 if(/API.?key|PERMISSION_DENIED|SERVICE_DISABLED|referer/i.test(m)||st===403)return'The checker isn’t working at the moment. Please try again another day.';
@@ -52,12 +52,13 @@ if(/INSECURE_DOCUMENT_REQUEST|CERT/.test(m))return'That website has a problem wi
 if(/DOCUMENT_REQUEST|INVALID_URL|unable to process/i.test(m))return'Google couldn’t open that page. Check the spelling. If it’s right, the page may be down or blocking the test.';
 return'Google couldn’t finish the test. It often works on a second try.'};
 const SAY=[[0,'Google is opening the page as if on a phone'],[8,'It measures the speed, then checks SEO and accessibility'],[22,'Larger pages take longer. Most checks finish within a minute'],[50,'Still going. This page is taking a while']];
-const start=async url=>{last=url;main.className='busy';$('#wu').textContent=new URL(url).hostname;scrollTo({top:0,behavior:'instant'});const me=++run,t0=performance.now();let k=-1,late=0;ctl=new AbortController;const my=ctl;$('#stop').focus({preventScroll:true});
-const tick=()=>{if(me!==run)return;const t=(performance.now()-t0)/1000|0;$('#sec').textContent=t+' s';const i=SAY.findLastIndex?SAY.findLastIndex(x=>x[0]<=t):SAY.filter(x=>x[0]<=t).length-1;if(i!==k){k=i;$('#now').textContent=SAY[i][1]}if(t*1000>=LIMIT){late=1;my.abort();return}setTimeout(tick,250)};tick();
+const start=async url=>{last=url;main.className='busy';$('#wu').textContent=new URL(url).hostname;scrollTo({top:0,behavior:'instant'});const me=++run,t0=performance.now();let k=-1,late=0,got=0;const reveal=FX.scan($('.sbox canvas'),()=>me===run);ctl=new AbortController;const my=ctl;$('#stop').focus({preventScroll:true});
+const tick=()=>{if(me!==run||got)return;const t=(performance.now()-t0)/1000|0;$('#sec').textContent=t+' s';const i=SAY.findLastIndex?SAY.findLastIndex(x=>x[0]<=t):SAY.filter(x=>x[0]<=t).length-1;if(i!==k){k=i;$('#now').textContent=SAY[i][1]}if(t*1000>=LIMIT){late=1;my.abort();return}setTimeout(tick,250)};tick();
 try{if(!KEY||false)throw{say:'The checker isn’t switched on yet.'};
 const q=new URLSearchParams({url,strategy:'MOBILE',locale:'en',key:KEY,fields:'lighthouseResult(finalDisplayedUrl,runtimeError,categories,audits)'});['PERFORMANCE','SEO','ACCESSIBILITY'].forEach(c=>q.append('category',c));
 const res=await fetch(API+'?'+q,{signal:my.signal}),b=await res.json().catch(()=>null);if(me!==run)return;const lr=b?.lighthouseResult,re=lr?.runtimeError;
-if(!res.ok||!lr||re?.code&&re.code!=='NO_ERROR')throw{say:why(res.status,re||b)};run++;show(lr,url)}
+if(!res.ok||!lr||re?.code&&re.code!=='NO_ERROR')throw{say:why(res.status,re||b)};got=1;$('#now').textContent='Here it comes';
+await reveal(await FX.load(pic(lr)));if(me!==run)return;await FX.change(()=>show(lr,url));if(me===run)run++}
 catch(e){if(me!==run)return;home(e.say||(late?'This page took too long to test. Please try again later.':navigator.onLine===false?'You seem to be offline. Check your connection and try again.':'The check didn’t go through. Please try again.'))}};
 const read=v=>{v=v.trim();if(!v)return{e:'Paste a website link first, for example example.com'};let h;try{h=new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(v)?v:'https://'+v)}catch{}
 if(!h||/\s/.test(v)||!/^https?:$/.test(h.protocol)||h.username||!/^[^.]+(\.[^.]+)+$/.test(h.hostname))return{e:'That doesn’t look like a website link. Try something like example.com'};
@@ -73,8 +74,8 @@ $('#copy').addEventListener('click',async()=>{const t=`${cur.name}\nSpeed ${cur.
 // the scanner: squares draw a simple web page, and a line passes over it and lights up what it reads
 const c=$('.eye canvas'),g=c.getContext('2d'),P=(x,y)=>y<.07?(x<.24||x>.62&&(x*22|0)%3?1:0):y>.12&&y<.5?(((x-.72)**2+(y-.22)**2*1.6<.006)||y>.5-.26*Math.max(0,1-Math.abs(x-.34)*2.6)||y>.5-.17*Math.max(0,1-Math.abs(x-.74)*3.4)?1:.45):y>.55&&y<.62?(x<.82?1:0):y>.66&&y<.69?(x<.95?.6:0):y>.72&&y<.75?(x<.7?.6:0):y>.82&&y<.92?(x<.36?1:0):0;
 let W,H,q=0,seen=1;const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);draw(performance.now())};
-const draw=now=>{if(!W||!H)return;g.clearRect(0,0,W,H);const busy=main.className==='busy',sm=W>H*1.3,ph=H*(sm?.86:.84),pw=sm?Math.min(W-40,ph*2.2):Math.min(W*.8,ph*.66),n=sm?44:26,s=pw/n,rows=ph/s|0,x0=(W-pw)/2,y0=(H-rows*s)/2,p=calm?.55:(now/(busy?1700:5200))%1,L=p*1.3-.15,acc=getComputedStyle(R).getPropertyValue('--acc').trim();
-for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const v=P((i+.5)/n,(j+.5)/rows);if(!v)continue;const d=L-(j+.5)/rows+((i*7+j*13)%5-2)*.012,hit=d>0&&d<.22;g.globalAlpha=busy?(hit?1:v*.28):(hit?1:v*.8);g.fillStyle=busy?acc:hit?'#fff':'#0f0f10';g.fillRect(x0+i*s+.75,y0+j*s+.75,s-1.5,s-1.5)}
-g.globalAlpha=1;const y=y0+L*rows*s;if(y>y0-8&&y<y0+rows*s+8){g.fillStyle=busy?acc:'#0f0f10';g.fillRect(x0-14,y,pw+28,3)}};
-const loop=now=>{draw(now);q=seen&&!calm?requestAnimationFrame(loop):0};new ResizeObserver(size).observe(c);new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;if(seen&&!q)q=requestAnimationFrame(loop)}).observe(c);new MutationObserver(()=>draw(performance.now())).observe(main,{attributes:true,attributeFilter:['class']});
+const draw=now=>{if(!W||!H)return;g.clearRect(0,0,W,H);const sm=W>H*1.3,ph=H*(sm?.86:.84),pw=sm?Math.min(W-40,ph*2.2):Math.min(W*.8,ph*.66),n=sm?44:26,s=pw/n,rows=ph/s|0,x0=(W-pw)/2,y0=(H-rows*s)/2,p=calm?.55:(now/5200)%1,L=p*1.3-.15;
+for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const v=P((i+.5)/n,(j+.5)/rows);if(!v)continue;const d=L-(j+.5)/rows+((i*7+j*13)%5-2)*.012,hit=d>0&&d<.22;g.globalAlpha=hit?1:v*.8;g.fillStyle=hit?'#fff':'#0f0f10';g.fillRect(x0+i*s+.75,y0+j*s+.75,s-1.5,s-1.5)}
+g.globalAlpha=1;const y=y0+L*rows*s;if(y>y0-8&&y<y0+rows*s+8){g.fillStyle='#0f0f10';g.fillRect(x0-14,y,pw+28,3)}};
+const loop=now=>{draw(now);q=seen&&!calm?requestAnimationFrame(loop):0};new ResizeObserver(size).observe(c);new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;if(seen&&!q)q=requestAnimationFrame(loop)}).observe(c);
 }
