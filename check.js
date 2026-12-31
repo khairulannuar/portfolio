@@ -66,6 +66,9 @@ f.addEventListener('submit',e=>{e.preventDefault();const r=read(u.value);if(r.e)
 u.addEventListener('input',()=>{err.textContent='';u.removeAttribute('aria-invalid')});
 document.querySelectorAll('[data-try]').forEach(b=>b.addEventListener('click',()=>{u.value=b.dataset.try;f.requestSubmit()}));$('#stop').addEventListener('click',()=>home());document.querySelectorAll('.again').forEach(b=>b.addEventListener('click',()=>{u.value='';home()}));
 document.querySelectorAll('.seg button').forEach((b,i)=>b.addEventListener('click',()=>{plain=!i;fixes()}));
+if(location.href.endsWith('?'))history.replaceState(null,'',location.pathname);
+// a link handed over from the home page starts at once
+try{const v=sessionStorage.kjl;sessionStorage.removeItem('kjl');if(v){u.value=v;f.requestSubmit()}}catch{}
 $('#copy').addEventListener('click',async()=>{const t=`${cur.name}\nSpeed ${cur.n[0]??'not measured'}, SEO ${cur.n[1]??'not measured'}, Accessibility ${cur.n[2]??'not measured'}\n\n`+cur.fix.map((x,i)=>`${i+1}. ${x.title} (${x.area})\n${x.plain.map(p=>p[1]).join(' ')}\nDeveloper: ${x.id}. ${x.dev}${x.proof.length?'\nFound: '+x.proof.join('\n       '):''}`).join('\n\n');let ok=1;try{await navigator.clipboard.writeText(t)}catch{ok=0}$('#copied').textContent=ok?'Copied. Paste it into an email or chat.':'Your browser blocked copying here.'});
 // the scanner: squares draw a simple web page, and a line passes over it and lights up what it reads
 const c=$('.eye canvas'),g=c.getContext('2d'),P=(x,y)=>y<.07?(x<.24||x>.62&&(x*22|0)%3?1:0):y>.12&&y<.5?(((x-.72)**2+(y-.22)**2*1.6<.006)||y>.5-.26*Math.max(0,1-Math.abs(x-.34)*2.6)||y>.5-.17*Math.max(0,1-Math.abs(x-.74)*3.4)?1:.45):y>.55&&y<.62?(x<.82?1:0):y>.66&&y<.69?(x<.95?.6:0):y>.72&&y<.75?(x<.7?.6:0):y>.82&&y<.92?(x<.36?1:0):0;
