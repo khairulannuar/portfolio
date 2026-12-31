@@ -133,10 +133,15 @@ tm.textContent=String(h).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(
 const kl=document.querySelector('[data-kl]');
 if(kl){const tick=()=>{const u=new Date(),k=new Date(+u+288e5),h=k.getUTCHours();kl.textContent=`${h%12||12}:${String(k.getUTCMinutes()).padStart(2,'0')} ${h<12?'AM':'PM'}`;setTimeout(tick,6e4-u%6e4)};tick();
 // the visit receipt: everything is worked out here in the browser, nothing is sent anywhere
-const rd=document.querySelector('[data-rdy]'),st=document.querySelector('[data-stay]'),co=document.querySelector('[data-col]');
+const rd=document.querySelector('[data-rdy]'),st=document.querySelector('[data-stay]'),co=document.querySelector('[data-col]'),rw=document.querySelector('[data-rw]');
 const ready=()=>setTimeout(()=>{if(rd.dataset.rdy)return;const s=(performance.getEntriesByType('navigation')[0]?.loadEventEnd||0)/1000;rd.textContent=s>0?Math.max(.1,s).toFixed(1)+' s':'a moment'},60);document.readyState==='complete'?ready():addEventListener('load',ready);
 let t0=Date.now()-performance.now();try{t0=+sessionStorage.kjv||t0;sessionStorage.kjv=t0}catch{}
-const stay=()=>{const s=Math.max(0,(Date.now()-t0)/1000|0),p=n=>String(n).padStart(2,'0'),m=s/60|0;st.textContent=m<60?m+':'+p(s%60):(m/60|0)+':'+p(m%60)+':'+p(s%60)};stay();let sid=0;new IntersectionObserver(e=>{clearInterval(sid);if(e.at(-1).isIntersecting){stay();sid=setInterval(stay,1000)}}).observe(st);
+const stay=v=>{const s=v>=0?v:Math.max(0,(Date.now()-t0)/1000|0),p=n=>String(n).padStart(2,'0'),m=s/60|0;st.textContent=rw.textContent=m<60?m+':'+p(s%60):(m/60|0)+':'+p(m%60)+':'+p(s%60)};stay();let sid=0;new IntersectionObserver(e=>{clearInterval(sid);if(e.at(-1).isIntersecting){stay();sid=setInterval(()=>rid||stay(),1000)}}).observe(st.closest('footer'));
+// Rewind: the visit timer runs back to 0:00, the page follows it up, then the visit starts again. The page can be stopped at any time
+let rid=0;const rb=rw.parentElement,stop=()=>{if(!rid)return;cancelAnimationFrame(rid);rid=0;rb.classList.remove('go');['wheel','touchstart','keydown'].forEach(k=>removeEventListener(k,stop))};
+rb.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.preventDefault();if(rid)return;const y=scrollY,s=(Date.now()-t0)/1000,a=performance.now(),D=Math.min(1500,800+y/12),key=!e.detail;rb.classList.add('go');
+const f=n=>{const t=Math.min(1,Math.max(0,(n-a-450)/D)),u=t<.5?4*t*t*t:1-(2-2*t)**3/2;scrollTo({top:y*(1-u),behavior:'instant'});stay(Math.round(s*(1-Math.min(1,Math.max(0,(n-a)/750)))));if(t<1)rid=requestAnimationFrame(f);else{stop();t0=Date.now();try{sessionStorage.kjv=t0}catch{}stay();if(key)document.querySelector('.bar a').focus({preventScroll:true})}};rid=requestAnimationFrame(f);
+['wheel','touchstart','keydown'].forEach(k=>addEventListener(k,stop,{passive:true}))});
 let own=0;try{own=sessionStorage.kjo}catch{}
 const nm=()=>{co.textContent=document.querySelector('.pal [aria-pressed=true]')?.getAttribute('aria-label')||'Turquoise';co.previousElementSibling.textContent=own||R.dataset.c?'You picked':'Your colour'};nm();new MutationObserver(()=>setTimeout(nm)).observe(R,{attributes:true,attributeFilter:['data-c']});
 document.querySelector('.pal').addEventListener('click',e=>{if(e.target.closest('button')){own=1;try{sessionStorage.kjo=1}catch{}nm()}});}
