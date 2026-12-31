@@ -30,3 +30,4 @@
 .fx dd code{font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.fx dd+dd{padding-top:8px}#none{padding-top:20px;color:var(--mut);max-width:34em}
 @media(max-width:809.98px){.fr{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mk{display:grid;grid-template-columns:5fr 7fr;gap:16px 32px;padding:64px 0 0}.busy .mk,.done .mk{display:none}.mk .big{padding-bottom:14px;max-width:32em;font-weight:500}.mk div p:last-child{color:var(--mut);max-width:38em;text-wrap:pretty}@media(max-width:809.98px){.mk{grid-template-columns:1fr;padding-top:40px}}
+@media(max-width:809.98px){#res{padding-top:16px}}
