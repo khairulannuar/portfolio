@@ -1,4 +1,4 @@
-const DIR=document.currentScript.src.replace(/[^/]*$/,'');
+const DIR=document.currentScript.src.replace(/[^/]*$/,''),VER=document.currentScript.src.match(/\?.*$/)?.[0]||'';
 (()=>{
 const $=(s,r=document)=>[...r.querySelectorAll(s)],R=document.documentElement;
 // tiles fade up as they come into view
@@ -127,6 +127,8 @@ addEventListener('scroll',()=>{if(seen&&el){look(document.elementFromPoint(mx,my
 R.addEventListener('pointerleave',()=>{look(null)});addEventListener('click',()=>seen&&setTimeout(()=>{const e=el;el=null;if(e&&e.isConnected){look(e);go()}}));addEventListener('pointerdown',()=>{down=1;seen&&go()});addEventListener('pointerup',()=>{down=0;seen&&go()})}
 // the checker's box on Home hands the link over inside the browser, so it never becomes part of an address
 const hc=document.querySelector('.hc form');if(hc)hc.addEventListener('submit',()=>{try{sessionStorage.kjl=hc.querySelector('input').value.trim()}catch{}});
+// "Try mine" starts a check of this website at once
+document.querySelector('[data-mine]')?.addEventListener('click',()=>{try{sessionStorage.kjl='khairuljoroji.com'}catch{}});
 // the time in Kuala Lumpur, and how far that is from the visitor
 const tm=document.querySelector('[data-time]');
 if(tm){const df=document.querySelector('[data-diff]'),D=$('.day i'),tick=()=>{const u=new Date(),k=new Date(+u+288e5),h=k.getUTCHours(),z=(480+u.getTimezoneOffset())/60,a=Math.abs(z);
@@ -147,7 +149,7 @@ const f=n=>{const t=Math.min(1,Math.max(0,(n-a-450)/D)),u=t<.5?4*t*t*t:1-(2-2*t)
 let own=0;try{own=sessionStorage.kjo}catch{}
 const nm=()=>{co.textContent=document.querySelector('.pal [aria-pressed=true]')?.getAttribute('aria-label')||'Turquoise';co.previousElementSibling.textContent=own||R.dataset.c?'You picked':'Your colour'};nm();new MutationObserver(()=>setTimeout(nm)).observe(R,{attributes:true,attributeFilter:['data-c']});
 document.querySelector('.pal').addEventListener('click',e=>{if(e.target.closest('button')){own=1;try{sessionStorage.kjo=1}catch{}nm()}});}
-{const c=document.querySelector('[data-brk]'),o=new IntersectionObserver(e=>{if(!e.at(-1).isIntersecting)return;o.disconnect();const s=document.createElement('script');s.src=DIR+'break.js';document.head.append(s)},{rootMargin:'500px'});o.observe(c)}
+{const c=document.querySelector('[data-brk]'),o=new IntersectionObserver(e=>{if(!e.at(-1).isIntersecting)return;o.disconnect();const s=document.createElement('script');s.src=DIR+'break.js'+VER;document.head.append(s)},{rootMargin:'500px'});o.observe(c)}
 // years and websites: blocks light up while the number counts, once, when the tile comes into view
 $('.yrs,.cnt').forEach(w=>{const B=[...w.children],b=w.parentElement.querySelector('.v b'),end=b.textContent,step=w.matches('.yrs')?100:30;
 if(w.matches('.yrs')){const h=w.parentElement.querySelector('[data-yr]'),t=h.textContent;B.forEach((e,k)=>e.addEventListener('pointerenter',()=>h.textContent=`Year ${k+1} of ${B.length}`));w.addEventListener('pointerleave',()=>h.textContent=t)}
@@ -202,12 +204,12 @@ const set=()=>{dk.classList.toggle('live',mq.matches);if(mq.matches){job++;to=Ma
 set();mq.addEventListener('change',set);let q=0;addEventListener('scroll',()=>q||(q=requestAnimationFrame(()=>{q=0;read()})),{passive:true});
 K.forEach((b,i)=>b.addEventListener('click',()=>go(i,'smooth')));V.forEach((v,i)=>v.addEventListener('focusin',e=>{if(dk.classList.contains('live')&&i!==to&&e.target.matches(':focus-visible'))go(i,'instant')}))}
 // the scenes: each project has its own movement (scenes.js), loaded shortly before the section
-if(dk&&!matchMedia('(prefers-reduced-motion:reduce)').matches)new IntersectionObserver((e,o)=>{if(!e.at(-1).isIntersecting)return;o.disconnect();const s=document.createElement('script');s.src=DIR+'scenes.js';document.head.append(s)},{rootMargin:'1100px'}).observe(dk);
+if(dk&&!matchMedia('(prefers-reduced-motion:reduce)').matches)new IntersectionObserver((e,o)=>{if(!e.at(-1).isIntersecting)return;o.disconnect();const s=document.createElement('script');s.src=DIR+'scenes.js'+VER;document.head.append(s)},{rootMargin:'1100px'}).observe(dk);
 // what I can do: each picture plays once as it comes into view, and again when pointed at or tapped
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const ob=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){ob.unobserve(x.target);Promise.all($('img',x.target).map(i=>i.decode().catch(()=>0))).then(()=>x.target.parentNode.play())}}),{threshold:.5});
 $('.jobs li').forEach(e=>{let t0=0;e.play=()=>{if(Date.now()-t0<3500)return;t0=Date.now();e.classList.remove('go');e.offsetWidth;e.classList.add('go');const a=e.querySelector('[data-n]'),b=e.querySelector('[data-s]');if(a){const s=performance.now()+800,f=n=>{const t=Math.max(0,Math.min(1,(n-s)/1700)),k=1-(1-t)**3;a.textContent=Math.round(34+64*k);b.textContent=(4.8-3.9*k).toFixed(1);if(t<1)requestAnimationFrame(f)};f(s)}};const again=()=>e.classList.contains('go')&&e.play();ob.observe(e.firstElementChild);e.addEventListener('pointerenter',p=>p.pointerType==='mouse'&&again());e.addEventListener('click',again)})}
 // skills: the small website is loaded just before it is needed
-const ms=document.querySelector('.ms');if(ms){const o=new IntersectionObserver(e=>{if(!e.at(-1).isIntersecting)return;o.disconnect();const s=document.createElement('script');s.src=DIR+'skills.js';document.head.append(s)},{rootMargin:'600px'});o.observe(ms)}
+const ms=document.querySelector('.ms');if(ms){const o=new IntersectionObserver(e=>{if(!e.at(-1).isIntersecting)return;o.disconnect();const s=document.createElement('script');s.src=DIR+'skills.js'+VER;document.head.append(s)},{rootMargin:'600px'});o.observe(ms)}
 // contact form opens the visitor's email app with the message filled in
 const f=document.querySelector('form[data-to]');
 f&&f.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(f);location.href='mailto:'+f.dataset.to+'?subject='+encodeURIComponent('Website message from '+d.get('name'))+'&body='+encodeURIComponent([d.get('message'),'',d.get('name'),d.get('email')].join('\n'))});
