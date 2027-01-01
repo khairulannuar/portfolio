@@ -20,7 +20,7 @@ const may=d.maybe.length&&!d.off,name=d.hol.length?names(d.hol).join(', '):may?n
 e.append(el('b','',dateOf(i).getUTCDate()));if(name){e.type='button';e.dataset.n=name;e.setAttribute('aria-label',fd(i)+', '+name)}else e.setAttribute('aria-hidden','true');g.append(e)}
 box.append(el('h3','',FULL[m]),g);return box};
 // a holiday tells its name when it is tapped, pointed at or reached with the keyboard
-const tip=el('div','tp');tip.setAttribute('aria-hidden','true');const hide=()=>tip.remove(),show=e=>{const c=e.closest('.mc>div'),r=e.getBoundingClientRect(),q=c.getBoundingClientRect();tip.textContent=e.dataset.n;c.append(tip);tip.style.left=Math.max(0,Math.min(q.width-tip.offsetWidth,r.left-q.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=r.top-q.top-tip.offsetHeight-3+'px'};
+const tip=el('div','ctip');tip.setAttribute('aria-hidden','true');const hide=()=>tip.remove(),show=e=>{const c=e.closest('.mc>div'),r=e.getBoundingClientRect(),q=c.getBoundingClientRect();tip.textContent=e.dataset.n;c.append(tip);tip.style.left=Math.max(0,Math.min(q.width-tip.offsetWidth,r.left-q.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=r.top-q.top-tip.offsetHeight-3+'px'};
 const day=e=>e.target.closest?.('.d[data-n]');document.addEventListener('click',e=>{const d=day(e);d?show(d):hide()});document.addEventListener('focusin',e=>{const d=day(e);if(d)show(d)});document.addEventListener('focusout',hide);
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const d=day(e);d?show(d):hide()});
 // the year at a glance: a month lights up when a break starts in it
