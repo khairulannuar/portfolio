@@ -37,3 +37,4 @@
 .res{scroll-margin-top:12px}
 .dock{transition:opacity .2s,visibility .2s}.busy .dock{opacity:0;visibility:hidden}.busy .dock nav{pointer-events:none}
 @media(max-width:360px){.ln .rm{width:98px}.ln .rm input{padding-left:38px;padding-right:6px}.ln .rm span{left:10px}.ln>input{padding-inline:10px!important}.ln .x{width:36px}}
+@media(min-width:810px){.kn ul{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -176,7 +176,7 @@ form{padding:32px;display:flex;flex-direction:column;gap:18px}label{display:grid
 .city{margin-top:56px}.city .in{padding:0 16px}.city .h2{font-size:48px}.city .bs{gap:8px;padding:22px 0 24px}.city .bs .btn{flex:1 1 auto;padding:0 14px}.up{display:block}.rc{padding-top:18px;font-size:14px}.rc div,.rc div:first-child{padding:7px 0}.city .end{padding-top:12px;padding-bottom:92px}.city [data-brk]{height:76vw}.see2{margin-top:-30px!important;padding-bottom:32px!important;font-size:17px}
 .top{padding:20px 20px 28px;margin-top:16px}.top .h1{padding-top:56px}.facts,.sites,.con{grid-template-columns:1fr}.case{padding:4px 20px}.case section,.skills{grid-template-columns:1fr;gap:10px;padding:20px 0}.skills{display:block;padding:20px;margin-top:32px}.ms{top:0;z-index:2;margin:10px -20px 14px;padding:10px 20px 8px;background:var(--card);box-shadow:0 14px 16px -10px rgb(0 0 0/.5)}.mw{--ch:6.4em;height:210px;font-size:min(9.6px,2.55vw)}.ms>p{margin-top:10px;min-height:2.7em;line-height:1.35}.gs button{min-height:44px;scroll-margin-top:300px}.gs>div{grid-template-columns:1fr;gap:8px;padding:16px 0}.gs>div:first-child{padding-top:8px}.skills h3{padding:0}.full.tall{padding:18px 18px 0}.next{padding:20px}
 .con{margin-top:16px}.con section{padding:24px 20px;min-height:340px}form{padding:20px}form div{flex-direction:column;align-items:stretch;gap:12px}
-.dock{bottom:14px}.dock nav{box-shadow:0 0 0 1.5px rgb(255 255 255/.42),0 0 0 6px rgb(8 9 10/.62),0 10px 30px 4px rgb(0 0 0/.75)!important}.dock nav::before{background:#34373d!important}.dock a,.dock button,.dock .more{height:44px}.dock nav{--w:min(46px,calc((100vw - 86px)/7))}.dock a,.dock button{width:var(--w)}.pal{right:calc(var(--w) + 13px)}
+.dock{bottom:14px}.dock nav{box-shadow:0 0 0 1.5px rgb(255 255 255/.42),0 0 0 6px rgb(8 9 10/.62),0 10px 30px 4px rgb(0 0 0/.75)!important}.dock nav::before{background:#34373d!important}.dock a,.dock button,.dock .more{height:44px}.dock nav{--w:min(40px,calc((100vw - 86px)/7))}.dock a,.dock button{width:var(--w)}.pal{right:calc(var(--w) + 13px)}
 }
 @media(max-width:480px){.sites span{display:grid;grid-template-columns:1fr auto;gap:0 10px}.sites b{grid-row:1}.sites .i{grid-area:1/2/3/3;align-self:center}}
 
@@ -229,3 +229,8 @@ form .btn{flex:none}
 @media(max-width:430px),(min-width:1000px) and (max-width:1219.98px){.lb-s em{display:none}}
 /* Experience: two buttons side by side on a phone */
 @media(max-width:809.98px){.exp .bs{width:100%}.exp .bs .btn{flex:1 1 auto;padding:0 14px}}
+
+/* questions and answers under the tools, folded away */
+.qa{padding-top:64px}.qa details{margin-top:10px;border-radius:16px;background:var(--card)}.qa h2+details{margin-top:20px}.qa summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:12px 24px;font-weight:600;font-size:18px;line-height:1.3;cursor:pointer;list-style:none}.qa summary::-webkit-details-marker{display:none}.qa summary svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .25s var(--e)}.qa [open] summary svg{transform:rotate(180deg)}
+.qa details>div{padding:0 24px 22px;color:var(--mut)}.qa p{max-width:42em;text-wrap:pretty}.qa p+p{padding-top:10px}.qa p a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}.qa .al{padding:16px 0 0}.qa .al b{color:var(--ink)}
+@media(max-width:809.98px){.qa{padding-top:48px}.qa summary{padding:12px 20px}.qa details>div{padding:0 20px 20px}}@media(prefers-reduced-motion:reduce){.qa summary svg{transition:none}}
