@@ -26,3 +26,7 @@
 @media(max-width:809.98px){.tr-g{gap:28px}.tr-ck{display:block}.tr-cx{gap:20px}.tr-n label{flex:none;white-space:nowrap}.tr-cx p{font-size:18px;padding-top:6px}.tr-inc{padding-top:8px}}
 @media(max-width:360px){.tr-n label{width:5.6em;white-space:normal}.tr-inc{text-wrap:balance}}
 .tr>div:first-child>p,.tr-cx p,.tr-wx>p{text-wrap:balance}
+
+/* Good eye: one round on a little website (its styles are in eye.css). Dark, because the card before it is accent */
+.tr-g>.tr-ge{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto 1fr auto;gap:22px 40px;background:#1e2023}.tr-ge h2{font-size:clamp(56px,6.4vw,92px)}.tr-ge .ge-st{grid-area:1/2/4/3;width:100%}.tr-ge .y{height:380px;padding-bottom:24px}.tr-ge .y-he{display:none}.tr-gs{font-weight:600;font-size:18px;line-height:1.35}.tr-gs.yes{color:var(--acc)}.tr-gs.no{color:#ff9a8c}.tr-ge>a.vp{justify-self:start}
+@media(max-width:809.98px){.tr-g>.tr-ge{display:flex;gap:16px}.ly .tr-ge h2{font-size:min(17vw,84px)}.tr-ge .ge-st{order:1;width:calc(100% + 12px);margin:0 -6px}.tr-ge>a.vp{order:2}.tr-ge .y{height:410px;padding-bottom:14px}}
